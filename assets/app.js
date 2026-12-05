@@ -10,7 +10,7 @@
   const $ = (id) => document.getElementById(id);
 
   const FALLBACK_DATA = {
-    profile: { name: "程子恒", avatar: "", tagline: "移动端应用开发者 / 全栈爱好者", location: "中国 菏泽", bio: "喜欢折腾 App、工具链和自动化；日常在 GitHub 上迭代自己的小项目。", version: "v1.0.0" },
+    profile: { name: "snq360", avatar: "", tagline: "移动端应用开发者 / 全栈爱好者", location: "中国 菏泽", bio: "喜欢折腾 App、工具链和自动化；日常在 GitHub 上迭代自己的小项目。", version: "v1.0.0" },
     social: [
       { label: "GitHub", value: "https://github.com/snq360", kind: "github", handle: "snq360" },
       { label: "邮箱", value: "3786014360@qq.com", kind: "email", handle: "3786014360@qq.com" },
@@ -21,7 +21,7 @@
     projects: [{ name: "工具类 App", desc: "各类效率小工具与自动化脚本。", link: "" }],
     details: { age: "14", device: "vivo Y200 GT（12G / 256G）", note: "页面所有文字都可在后台编辑；版本号徽章始终固定在最上层。" },
     labels: { skills: "技能", projects: "项目", social: "社交", details: "关于我", projectLink: "查看链接" },
-    theme: { accent: "#7c8cff", bgGradient: ["#1a1b3a", "#2b2d6b", "#5a3d8f"], glassOpacity: 0.18, radius: 24, showAvatar: true }
+    theme: { accent: "#5fd3cd", bgGradient: ["#0d1c24", "#162a33", "#1f444c"], glassOpacity: 0.16, radius: 28, showAvatar: true }
   };
 
   function normalize(d) {
@@ -153,7 +153,7 @@
       avatar.src = p.avatar; avatar.style.display = "block"; placeholder.style.display = "none";
     } else {
       avatar.style.display = "none"; placeholder.style.display = "flex";
-      placeholder.textContent = (p.name || "程").slice(0, 1);
+      placeholder.textContent = (p.name || "S").slice(0, 1);
     }
 
     renderList($("skills"), data.skills || [], (el, s) => { el.textContent = s; });
@@ -253,8 +253,8 @@
     $("edit-label-details").value = lb.details || DEFAULT_LABELS.details;
     $("edit-label-link").value = lb.projectLink || DEFAULT_LABELS.projectLink;
 
-    $("edit-accent").value = t.accent || "#7c8cff";
-    const g = t.bgGradient || ["#1a1b3a", "#2b2d6b", "#5a3d8f"];
+    $("edit-accent").value = t.accent || "#5fd3cd";
+    const g = t.bgGradient || ["#0d1c24", "#162a33", "#1f444c"];
     $("edit-bg1").value = g[0]; $("edit-bg2").value = g[1]; $("edit-bg3").value = g[2];
     $("edit-glass").value = t.glassOpacity != null ? t.glassOpacity : 0.18;
     $("edit-radius").value = t.radius != null ? t.radius : 24;
