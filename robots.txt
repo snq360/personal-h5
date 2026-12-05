@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://snq360.github.io/personal-h5/sitemap.xml

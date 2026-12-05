@@ -20,6 +20,13 @@
     "device": "vivo Y200 GT（12G / 256G）",
     "note": "页面所有文字都可在后台编辑；版本号徽章始终固定在最上层。"
   },
+  "labels": {
+    "skills": "技能",
+    "projects": "项目",
+    "social": "社交",
+    "details": "关于我",
+    "projectLink": "查看链接"
+  },
   "theme": {
     "accent": "#7c8cff",
     "bgGradient": ["#1a1b3a", "#2b2d6b", "#5a3d8f"],
