@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>个人主页</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <!-- 版本号徽章：固定在最上层，永远附着 -->
+  <div id="versionBadge" class="version-badge" title="连续点击 20 次进入后台">v1.0.0</div>
+
+  <main id="profile" class="card">
+    <img id="avatar" class="avatar" alt="头像" />
+    <h1 id="name" class="name"></h1>
+    <p id="tagline" class="tagline"></p>
+    <p id="location" class="location"></p>
+    <p id="bio" class="bio"></p>
+
+    <section class="block">
+      <h2>技能</h2>
+      <ul id="skills" class="tags"></ul>
+    </section>
+
+    <section class="block">
+      <h2>项目</h2>
+      <ul id="projects" class="projects"></ul>
+    </section>
+
+    <section class="block">
+      <h2>社交</h2>
+      <ul id="social" class="social"></ul>
+    </section>
+
+    <section class="block">
+      <h2>关于我</h2>
+      <dl id="details" class="details"></dl>
+    </section>
+  </main>
+
+  <!-- 后台编辑面板 -->
+  <div id="adminOverlay" class="overlay hidden">
+    <div class="admin">
+      <header class="admin-head">
+        <strong>后台编辑</strong>
+        <button id="adminClose" class="btn-ghost" type="button">关闭</button>
+      </header>
+      <div class="admin-body">
+        <label>姓名 <input id="edit-name" /></label>
+        <label>头像 URL <input id="edit-avatar" /></label>
+        <label>一句话简介 <input id="edit-tagline" /></label>
+        <label>所在地 <input id="edit-location" /></label>
+        <label>个人介绍 <textarea id="edit-bio" rows="3"></textarea></label>
+        <label>版本号 <input id="edit-version" /></label>
+        <label>技能（逗号分隔） <input id="edit-skills" /></label>
+
+        <div class="sub">
+          <strong>项目</strong>
+          <div id="editProjects"></div>
+          <button id="addProject" class="btn-ghost" type="button">添加项目</button>
+        </div>
+
+        <div class="sub">
+          <strong>社交链接</strong>
+          <div id="editSocial"></div>
+          <button id="addSocial" class="btn-ghost" type="button">添加链接</button>
+        </div>
+
+        <div class="sub">
+          <strong>附加信息（键: 值）</strong>
+          <div id="editDetails"></div>
+          <button id="addDetail" class="btn-ghost" type="button">添加信息</button>
+        </div>
+      </div>
+      <footer class="admin-foot">
+        <span id="saveHint" class="hint"></span>
+        <button id="saveBtn" class="btn-primary" type="button">保存并更新页面</button>
+      </footer>
+    </div>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
