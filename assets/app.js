@@ -24,14 +24,33 @@
     theme: { accent: "#7c8cff", bgGradient: ["#1a1b3a", "#2b2d6b", "#5a3d8f"], glassOpacity: 0.18, radius: 24, showAvatar: true }
   };
 
+  function normalize(d) {
+    const base = JSON.parse(JSON.stringify(FALLBACK_DATA));
+    if (!d || typeof d !== "object") return base;
+    const out = base;
+    out.profile = Object.assign({}, base.profile, d.profile || {});
+    out.skills = Array.isArray(d.skills) ? d.skills.filter((x) => typeof x === "string") : base.skills;
+    out.projects = Array.isArray(d.projects) ? d.projects.filter((x) => x && typeof x === "object") : base.projects;
+    out.social = Array.isArray(d.social)
+      ? d.social.map((s) => Object.assign({ label: "", value: "", kind: "", handle: "" }, s || {}))
+      : base.social;
+    out.details = Object.assign({}, base.details, d.details || {});
+    out.labels = Object.assign({}, base.labels, d.labels || {});
+    out.theme = Object.assign({}, base.theme, d.theme || {});
+    if (!Array.isArray(out.theme.bgGradient) || out.theme.bgGradient.length !== 3) {
+      out.theme.bgGradient = base.theme.bgGradient;
+    }
+    return out;
+  }
+
   async function loadData() {
     const local = localStorage.getItem(STORAGE_KEY);
     if (local) {
-      try { return JSON.parse(local); } catch (e) { /* 损坏则回退远端 */ }
+      try { return normalize(JSON.parse(local)); } catch (e) { /* 损坏则回退远端 */ }
     }
     try {
       const res = await fetch("data.json");
-      return res.json();
+      return normalize(await res.json());
     } catch (e) {
       return JSON.parse(JSON.stringify(FALLBACK_DATA));
     }
@@ -368,7 +387,7 @@
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        data = JSON.parse(reader.result);
+        data = normalize(JSON.parse(reader.result));
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
         render(); fillAdmin();
       } catch (err) { alert("JSON 格式不正确"); }
@@ -379,7 +398,7 @@
   $("resetBtn").addEventListener("click", () => {
     if (!confirm("确定恢复默认数据？本机当前修改会被清除。")) return;
     localStorage.removeItem(STORAGE_KEY);
-    fetch("data.json").then((r) => r.json()).then((fresh) => { data = fresh; render(); fillAdmin(); })
+    fetch("data.json").then((r) => r.json()).then((fresh) => { data = normalize(fresh); render(); fillAdmin(); })
       .catch(() => { data = JSON.parse(JSON.stringify(FALLBACK_DATA)); render(); fillAdmin(); });
   });
 
