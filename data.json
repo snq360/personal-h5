@@ -1,6 +1,6 @@
 {
   "profile": {
-    "name": "程子恒",
+    "name": "snq360",
     "avatar": "",
     "tagline": "移动端应用开发者 / 全栈爱好者",
     "location": "中国 菏泽",
@@ -30,10 +30,10 @@
     "projectLink": "查看链接"
   },
   "theme": {
-    "accent": "#7c8cff",
-    "bgGradient": ["#1a1b3a", "#2b2d6b", "#5a3d8f"],
-    "glassOpacity": 0.18,
-    "radius": 24,
+    "accent": "#5fd3cd",
+    "bgGradient": ["#0d1c24", "#162a33", "#1f444c"],
+    "glassOpacity": 0.16,
+    "radius": 28,
     "showAvatar": true
   }
 }
