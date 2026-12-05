@@ -3,7 +3,35 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>个人主页</title>
+<title>程子恒 · 个人主页</title>
+<meta name="description" content="程子恒的个人信息主页：移动端应用开发者与全栈爱好者，GitHub snq360。液态玻璃风格 H5，支持后台在线编辑资料、技能、项目与社交链接。" />
+<meta name="keywords" content="程子恒, snq360, 个人主页, 移动端开发者, GitHub, 前端, H5, 个人简介" />
+<meta name="author" content="程子恒" />
+<meta name="theme-color" content="#1a1b3a" />
+<link rel="canonical" href="https://snq360.github.io/personal-h5/" />
+
+<meta property="og:type" content="profile" />
+<meta property="og:title" content="程子恒 · 个人主页" />
+<meta property="og:description" content="移动端应用开发者与全栈爱好者的个人信息页面，液态玻璃风格 H5。" />
+<meta property="og:url" content="https://snq360.github.io/personal-h5/" />
+<meta property="og:site_name" content="程子恒 · 个人主页" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="程子恒 · 个人主页" />
+<meta name="twitter:description" content="移动端应用开发者与全栈爱好者的个人信息页面。" />
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "程子恒",
+  "alternateName": "snq360",
+  "url": "https://snq360.github.io/personal-h5/",
+  "sameAs": ["https://github.com/snq360"],
+  "jobTitle": "移动端应用开发者 / 全栈爱好者",
+  "address": { "@type": "PostalAddress", "addressLocality": "菏泽", "addressCountry": "中国" }
+}
+</script>
+
 <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
@@ -30,22 +58,22 @@
     </header>
 
     <section class="glass block">
-      <h2>技能</h2>
+      <h2 id="titleSkills">技能</h2>
       <ul id="skills" class="tags"></ul>
     </section>
 
     <section class="glass block">
-      <h2>项目</h2>
+      <h2 id="titleProjects">项目</h2>
       <ul id="projects" class="projects"></ul>
     </section>
 
     <section class="glass block">
-      <h2>社交</h2>
+      <h2 id="titleSocial">社交</h2>
       <ul id="social" class="social"></ul>
     </section>
 
     <section class="glass block">
-      <h2>关于我</h2>
+      <h2 id="titleDetails">关于我</h2>
       <dl id="details" class="details"></dl>
     </section>
   </main>
@@ -62,6 +90,7 @@
           <button data-tab="projects" class="nav-btn">项目管理</button>
           <button data-tab="social" class="nav-btn">社交链接</button>
           <button data-tab="details" class="nav-btn">附加信息</button>
+          <button data-tab="labels" class="nav-btn">页面文案</button>
           <button data-tab="theme" class="nav-btn">外观主题</button>
           <button data-tab="data" class="nav-btn">数据管理</button>
         </nav>
@@ -117,6 +146,15 @@
           <div class="tab-pane" id="tab-details">
             <div id="editDetails" class="list"></div>
             <button id="addDetail" class="btn-ghost" type="button">添加信息</button>
+          </div>
+
+          <!-- 页面文案 -->
+          <div class="tab-pane" id="tab-labels">
+            <label>技能栏标题 <input id="edit-label-skills" /></label>
+            <label>项目栏标题 <input id="edit-label-projects" /></label>
+            <label>社交栏标题 <input id="edit-label-social" /></label>
+            <label>关于我栏标题 <input id="edit-label-details" /></label>
+            <label>项目链接文案 <input id="edit-label-link" /></label>
           </div>
 
           <!-- 主题 -->
