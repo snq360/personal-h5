@@ -1,188 +1,260 @@
-/* 个人 H5 主页：data.json 渲染；连续点版本号 20 次进入后台；改动存 localStorage，可导出 data.json。 */
+/* 个人主页：数据渲染 + 20 击进入后台 + 宝塔式面板编辑。纯静态，本地保存于 localStorage。 */
 (function () {
   "use strict";
 
-  const STORE_KEY = "personal_h5_data_v1";
+  const STORAGE_KEY = "personal_h5_data_v1";
   const CLICK_TARGET = 20;
+  let data = null;
   let clickCount = 0;
 
   const $ = (id) => document.getElementById(id);
-  const els = {
-    badge: $("versionBadge"), name: $("name"), avatar: $("avatar"), tagline: $("tagline"),
-    location: $("location"), bio: $("bio"), skills: $("skills"), projects: $("projects"),
-    social: $("social"), details: $("details"), overlay: $("adminOverlay"),
-    close: $("adminClose"), save: $("saveBtn"), hint: $("saveHint"),
-    editName: $("edit-name"), editAvatar: $("edit-avatar"), editTagline: $("edit-tagline"),
-    editLocation: $("edit-location"), editBio: $("edit-bio"), editVersion: $("edit-version"),
-    editSkills: $("edit-skills"), editProjects: $("editProjects"), editSocial: $("editSocial"),
-    editDetails: $("editDetails"), addProject: $("addProject"), addSocial: $("addSocial"),
-    addDetail: $("addDetail"),
-  };
-
-  let data = null;
 
   async function loadData() {
-    const local = localStorage.getItem(STORE_KEY);
+    const local = localStorage.getItem(STORAGE_KEY);
     if (local) {
-      try { data = JSON.parse(local); return; } catch (e) { /* fall through to fetch */ }
+      try { return JSON.parse(local); } catch (e) { /* 损坏则回退远端 */ }
     }
     const res = await fetch("data.json");
-    data = await res.json();
+    return res.json();
+  }
+
+  function applyTheme(theme) {
+    if (!theme) return;
+    const root = document.documentElement.style;
+    if (theme.accent) root.setProperty("--accent", theme.accent);
+    if (Array.isArray(theme.bgGradient) && theme.bgGradient.length === 3) {
+      root.setProperty("--bg1", theme.bgGradient[0]);
+      root.setProperty("--bg2", theme.bgGradient[1]);
+      root.setProperty("--bg3", theme.bgGradient[2]);
+    }
+    if (typeof theme.glassOpacity === "number") root.setProperty("--glass", theme.glassOpacity);
+    if (typeof theme.radius === "number") root.setProperty("--radius", theme.radius + "px");
   }
 
   function render() {
-    const p = data.profile;
-    els.badge.textContent = p.version || "v1.0.0";
-    els.name.textContent = p.name || "";
-    els.tagline.textContent = p.tagline || "";
-    els.location.textContent = p.location || "";
-    els.bio.textContent = p.bio || "";
-    els.avatar.src = p.avatar || "";
-    els.avatar.style.display = p.avatar ? "block" : "none";
+    const p = data.profile, t = data.theme || {};
+    applyTheme(t);
 
-    els.skills.innerHTML = "";
-    (data.skills || []).forEach((s) => {
-      const li = document.createElement("li"); li.textContent = s; els.skills.appendChild(li);
-    });
+    $("name").textContent = p.name || "";
+    $("tagline").textContent = p.tagline || "";
+    $("location").textContent = p.location || "";
+    $("bio").textContent = p.bio || "";
+    $("versionBadge").textContent = p.version || "v1.0.0";
 
-    els.projects.innerHTML = "";
-    (data.projects || []).forEach((pr) => {
-      const li = document.createElement("li");
-      const title = document.createElement("div"); title.textContent = pr.name;
-      const desc = document.createElement("div"); desc.className = "desc"; desc.textContent = pr.desc || "";
-      li.append(title, desc);
-      if (pr.link) {
-        const a = document.createElement("a"); a.href = pr.link; a.textContent = "查看"; li.appendChild(a);
+    const avatar = $("avatar"), placeholder = $("avatarPlaceholder");
+    if (p.avatar) {
+      avatar.src = p.avatar; avatar.style.display = "block"; placeholder.style.display = "none";
+    } else {
+      avatar.style.display = "none"; placeholder.style.display = "flex";
+      placeholder.textContent = (p.name || "程").slice(0, 1);
+    }
+
+    renderList($("skills"), data.skills || [], (el, s) => { el.textContent = s; });
+
+    renderList($("projects"), data.projects || [], (el, proj) => {
+      el.innerHTML = "";
+      const title = document.createElement("div"); title.textContent = proj.name || "";
+      const desc = document.createElement("div"); desc.className = "desc"; desc.textContent = proj.desc || "";
+      el.append(title, desc);
+      if (proj.link) {
+        const a = document.createElement("a"); a.href = proj.link; a.textContent = "查看链接";
+        a.style.display = "block"; a.style.marginTop = "6px"; el.appendChild(a);
       }
-      els.projects.appendChild(li);
     });
 
-    els.social.innerHTML = "";
-    (data.social || []).forEach((so) => {
-      const li = document.createElement("li");
-      const a = document.createElement("a"); a.href = so.value; a.textContent = `${so.label}: ${so.value}`;
-      li.appendChild(a); els.social.appendChild(li);
+    renderList($("social"), data.social || [], (el, item) => {
+      const a = document.createElement("a"); a.href = item.value || "#"; a.textContent = item.label || item.value || "";
+      el.appendChild(a);
     });
 
-    els.details.innerHTML = "";
+    const details = $("details"); details.innerHTML = "";
     Object.entries(data.details || {}).forEach(([k, v]) => {
       const row = document.createElement("div");
       const dt = document.createElement("dt"); dt.textContent = k;
       const dd = document.createElement("dd"); dd.textContent = v;
-      row.append(dt, dd); els.details.appendChild(row);
+      row.append(dt, dd); details.appendChild(row);
     });
   }
 
-  /* ---------- 后台表单 ---------- */
-  function row(prefix, label, value, onRemove) {
-    const div = document.createElement("div"); div.className = "row";
-    const lab = document.createElement("input"); lab.placeholder = label; lab.value = value || "";
-    const val = document.createElement("input"); val.placeholder = "内容"; val.value = value && value.label === undefined ? "" : (value.value || "");
-    const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn-ghost"; btn.textContent = "删";
-    btn.addEventListener("click", () => { div.remove(); onRemove(); });
-    div.append(lab, val, btn);
-    return { div, lab, val };
+  function renderList(ul, items, fill) {
+    ul.innerHTML = "";
+    items.forEach((item) => {
+      const li = document.createElement("li"); fill(li, item); ul.appendChild(li);
+    });
   }
+
+  /* ---------- 后台：面板导航 ---------- */
+  const NAV_TITLES = {
+    overview: "概览", profile: "个人资料", skills: "技能标签", projects: "项目管理",
+    social: "社交链接", details: "附加信息", theme: "外观主题", data: "数据管理"
+  };
+
+  function openAdmin() {
+    fillAdmin();
+    $("adminOverlay").classList.remove("hidden");
+  }
+  function closeAdmin() { $("adminOverlay").classList.add("hidden"); }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".nav-btn");
+    if (!btn) return;
+    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+    $("tab-" + btn.dataset.tab).classList.add("active");
+    $("adminTitle").textContent = NAV_TITLES[btn.dataset.tab] || "";
+  });
 
   function fillAdmin() {
-    const p = data.profile;
-    els.editName.value = p.name || "";
-    els.editAvatar.value = p.avatar || "";
-    els.editTagline.value = p.tagline || "";
-    els.editLocation.value = p.location || "";
-    els.editBio.value = p.bio || "";
-    els.editVersion.value = p.version || "";
-    els.editSkills.value = (data.skills || []).join(", ");
+    const p = data.profile, t = data.theme || {};
+    $("edit-name").value = p.name || "";
+    $("edit-avatar").value = p.avatar || "";
+    $("edit-tagline").value = p.tagline || "";
+    $("edit-location").value = p.location || "";
+    $("edit-bio").value = p.bio || "";
+    $("edit-version").value = p.version || "";
+    $("edit-skills").value = (data.skills || []).join(", ");
 
-    els.editProjects.innerHTML = "";
-    data.projects.forEach((pr, i) => {
-      const r = row("proj", "名称", pr.name);
-      r.val.value = pr.desc || "";
-      r.lab.dataset.field = "name"; r.val.dataset.field = "desc";
-      els.editProjects.appendChild(r.div);
-    });
+    renderRows($("editProjects"), data.projects || [], ["name", "desc", "link"], "project");
+    renderRows($("editSocial"), data.social || [], ["label", "value"], "social");
+    renderDetailRows($("editDetails"), data.details || {});
 
-    els.editSocial.innerHTML = "";
-    data.social.forEach((so) => {
-      const r = row("social", "标签", so.label);
-      r.val.value = so.value || "";
-      r.lab.dataset.field = "label"; r.val.dataset.field = "value";
-      els.editSocial.appendChild(r.div);
-    });
+    $("edit-accent").value = t.accent || "#7c8cff";
+    const g = t.bgGradient || ["#1a1b3a", "#2b2d6b", "#5a3d8f"];
+    $("edit-bg1").value = g[0]; $("edit-bg2").value = g[1]; $("edit-bg3").value = g[2];
+    $("edit-glass").value = t.glassOpacity != null ? t.glassOpacity : 0.18;
+    $("edit-radius").value = t.radius != null ? t.radius : 24;
+    $("edit-showAvatar").checked = t.showAvatar !== false;
 
-    els.editDetails.innerHTML = "";
-    Object.entries(data.details || {}).forEach(([k, v]) => {
-      const r = row("detail", "键", k); r.val.value = v;
-      r.lab.dataset.field = "key"; r.val.dataset.field = "value";
-      els.editDetails.appendChild(r.div);
-    });
+    $("statName").textContent = p.name || "—";
+    $("statSkills").textContent = (data.skills || []).length;
+    $("statProjects").textContent = (data.projects || []).length;
+    $("statSocial").textContent = (data.social || []).length;
   }
 
-  function collect() {
-    const p = data.profile;
-    p.name = els.editName.value.trim();
-    p.avatar = els.editAvatar.value.trim();
-    p.tagline = els.editTagline.value.trim();
-    p.location = els.editLocation.value.trim();
-    p.bio = els.editBio.value.trim();
-    p.version = els.editVersion.value.trim() || "v1.0.0";
-    data.skills = els.editSkills.value.split(",").map((s) => s.trim()).filter(Boolean);
+  function renderRows(container, items, fields, kind) {
+    container.innerHTML = "";
+    items.forEach((item, i) => addRow(container, fields, item, kind, i));
+  }
 
-    data.projects = [...els.editProjects.children].map((div) => {
-      const [name, desc] = div.querySelectorAll("input");
-      return { name: name.value.trim(), desc: desc.value.trim(), link: "" };
+  function addRow(container, fields, item, kind, index) {
+    const row = document.createElement("div"); row.className = "row";
+    const fieldsWrap = document.createElement("div"); fieldsWrap.className = "row-fields";
+    fields.forEach((f) => {
+      const input = document.createElement("input");
+      input.dataset.field = f; input.dataset.kind = kind; input.dataset.index = index;
+      input.value = item ? (item[f] || "") : "";
+      fieldsWrap.appendChild(input);
     });
-    data.social = [...els.editSocial.children].map((div) => {
-      const [label, value] = div.querySelectorAll("input");
-      return { label: label.value.trim(), value: value.value.trim() };
-    });
+    const del = document.createElement("button"); del.type = "button"; del.className = "btn-danger"; del.textContent = "删";
+    del.addEventListener("click", () => { row.remove(); });
+    row.append(fieldsWrap, del); container.appendChild(row);
+  }
+
+  function renderDetailRows(container, details) {
+    container.innerHTML = "";
+    Object.entries(details).forEach(([k, v], i) => addDetailRow(container, k, v, i));
+  }
+  function addDetailRow(container, k, v) {
+    const row = document.createElement("div"); row.className = "row";
+    const wrap = document.createElement("div"); wrap.className = "row-fields";
+    const kIn = document.createElement("input"); kIn.dataset.detailKey = "1"; kIn.placeholder = "字段名"; kIn.value = k || "";
+    const vIn = document.createElement("input"); vIn.dataset.detailValue = "1"; vIn.placeholder = "内容"; vIn.value = v || "";
+    const del = document.createElement("button"); del.type = "button"; del.className = "btn-danger"; del.textContent = "删";
+    del.addEventListener("click", () => row.remove());
+    wrap.append(kIn, vIn); row.append(wrap, del); container.appendChild(row);
+  }
+
+  function collectAdmin() {
+    const p = data.profile;
+    p.name = $("edit-name").value.trim();
+    p.avatar = $("edit-avatar").value.trim();
+    p.tagline = $("edit-tagline").value.trim();
+    p.location = $("edit-location").value.trim();
+    p.bio = $("edit-bio").value.trim();
+    p.version = $("edit-version").value.trim() || "v1.0.0";
+
+    data.skills = $("edit-skills").value.split(",").map((s) => s.trim()).filter(Boolean);
+
+    data.projects = readRows($("editProjects"), ["name", "desc", "link"]);
+    data.social = readRows($("editSocial"), ["label", "value"]);
+
     const details = {};
-    [...els.editDetails.children].forEach((div) => {
-      const [k, v] = div.querySelectorAll("input");
-      if (k.value.trim()) details[k.value.trim()] = v.value.trim();
+    document.querySelectorAll("#editDetails .row").forEach((row) => {
+      const k = row.querySelector("[data-detail-key]").value.trim();
+      const v = row.querySelector("[data-detail-value]").value.trim();
+      if (k) details[k] = v;
     });
     data.details = details;
+
+    const t = data.theme || {};
+    t.accent = $("edit-accent").value;
+    t.bgGradient = [$("edit-bg1").value, $("edit-bg2").value, $("edit-bg3").value];
+    t.glassOpacity = parseFloat($("edit-glass").value) || 0.18;
+    t.radius = parseInt($("edit-radius").value, 10) || 24;
+    t.showAvatar = $("edit-showAvatar").checked;
+    data.theme = t;
   }
 
-  els.addProject.addEventListener("click", () => {
-    const r = row("proj", "名称", "");
-    r.lab.dataset.field = "name"; r.val.dataset.field = "desc";
-    els.editProjects.appendChild(r.div);
-  });
-  els.addSocial.addEventListener("click", () => {
-    const r = row("social", "标签", "");
-    r.lab.dataset.field = "label"; r.val.dataset.field = "value";
-    els.editSocial.appendChild(r.div);
-  });
-  els.addDetail.addEventListener("click", () => {
-    const r = row("detail", "键", "");
-    r.lab.dataset.field = "key"; r.val.dataset.field = "value";
-    els.editDetails.appendChild(r.div);
-  });
+  function readRows(container, fields) {
+    const out = [];
+    container.querySelectorAll(".row").forEach((row) => {
+      const obj = {};
+      fields.forEach((f) => {
+        const input = row.querySelector(`[data-field="${f}"]`);
+        obj[f] = input ? input.value.trim() : "";
+      });
+      if (Object.values(obj).some(Boolean)) out.push(obj);
+    });
+    return out;
+  }
 
-  els.close.addEventListener("click", () => els.overlay.classList.add("hidden"));
+  /* ---------- 事件绑定 ---------- */
+  $("versionBadge").addEventListener("click", () => {
+    clickCount += 1;
+    if (clickCount >= CLICK_TARGET) { clickCount = 0; openAdmin(); }
+  });
+  $("adminClose").addEventListener("click", closeAdmin);
 
-  els.save.addEventListener("click", () => {
-    collect();
-    localStorage.setItem(STORE_KEY, JSON.stringify(data));
+  $("addProject").addEventListener("click", () => addRow($("editProjects"), ["name", "desc", "link"], null, "project", -1));
+  $("addSocial").addEventListener("click", () => addRow($("editSocial"), ["label", "value"], null, "social", -1));
+  $("addDetail").addEventListener("click", () => addDetailRow($("editDetails"), "", ""));
+
+  $("saveBtn").addEventListener("click", () => {
+    collectAdmin();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     render();
-    els.hint.textContent = "已保存到本机浏览器；导出 JSON 可替换仓库 data.json 实现线上更新。";
+    $("saveHint").textContent = "已保存到本机";
+    setTimeout(() => { $("saveHint").textContent = ""; }, 2000);
+  });
+
+  $("exportBtn").addEventListener("click", () => {
+    collectAdmin();
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = "data.json"; a.click();
-    setTimeout(() => els.overlay.classList.add("hidden"), 400);
+    URL.revokeObjectURL(a.href);
   });
 
-  els.badge.addEventListener("click", () => {
-    clickCount += 1;
-    if (clickCount >= CLICK_TARGET) {
-      clickCount = 0;
-      fillAdmin();
-      els.overlay.classList.remove("hidden");
-    }
+  $("importBtn").addEventListener("click", () => $("importFile").click());
+  $("importFile").addEventListener("change", (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        data = JSON.parse(reader.result);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        render(); fillAdmin();
+      } catch (err) { alert("JSON 格式不正确"); }
+    };
+    reader.readAsText(file);
   });
 
-  loadData().then(render).catch((err) => {
-    document.body.textContent = "data.json 加载失败：" + err.message;
+  $("resetBtn").addEventListener("click", () => {
+    if (!confirm("确定恢复默认数据？本机当前修改会被清除。")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    fetch("data.json").then((r) => r.json()).then((fresh) => { data = fresh; render(); fillAdmin(); });
   });
+
+  loadData().then((d) => { data = d; render(); });
 })();

@@ -7,75 +7,145 @@
 <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
+  <!-- 漂浮光斑背景 -->
+  <div class="aurora" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+  </div>
+
   <!-- 版本号徽章：固定在最上层，永远附着 -->
   <div id="versionBadge" class="version-badge" title="连续点击 20 次进入后台">v1.0.0</div>
 
-  <main id="profile" class="card">
-    <img id="avatar" class="avatar" alt="头像" />
-    <h1 id="name" class="name"></h1>
-    <p id="tagline" class="tagline"></p>
-    <p id="location" class="location"></p>
-    <p id="bio" class="bio"></p>
+  <main id="profile" class="glass card">
+    <header class="hero">
+      <div id="avatarWrap" class="avatar-ring">
+        <img id="avatar" class="avatar" alt="头像" />
+        <div class="avatar-placeholder" id="avatarPlaceholder">程</div>
+      </div>
+      <h1 id="name" class="name"></h1>
+      <p id="tagline" class="tagline"></p>
+      <p id="location" class="location"></p>
+      <p id="bio" class="bio"></p>
+    </header>
 
-    <section class="block">
+    <section class="glass block">
       <h2>技能</h2>
       <ul id="skills" class="tags"></ul>
     </section>
 
-    <section class="block">
+    <section class="glass block">
       <h2>项目</h2>
       <ul id="projects" class="projects"></ul>
     </section>
 
-    <section class="block">
+    <section class="glass block">
       <h2>社交</h2>
       <ul id="social" class="social"></ul>
     </section>
 
-    <section class="block">
+    <section class="glass block">
       <h2>关于我</h2>
       <dl id="details" class="details"></dl>
     </section>
   </main>
 
-  <!-- 后台编辑面板 -->
+  <!-- 宝塔式后台面板 -->
   <div id="adminOverlay" class="overlay hidden">
-    <div class="admin">
-      <header class="admin-head">
-        <strong>后台编辑</strong>
-        <button id="adminClose" class="btn-ghost" type="button">关闭</button>
-      </header>
-      <div class="admin-body">
-        <label>姓名 <input id="edit-name" /></label>
-        <label>头像 URL <input id="edit-avatar" /></label>
-        <label>一句话简介 <input id="edit-tagline" /></label>
-        <label>所在地 <input id="edit-location" /></label>
-        <label>个人介绍 <textarea id="edit-bio" rows="3"></textarea></label>
-        <label>版本号 <input id="edit-version" /></label>
-        <label>技能（逗号分隔） <input id="edit-skills" /></label>
+    <div class="admin glass-dark">
+      <aside class="admin-side">
+        <div class="side-logo">面板</div>
+        <nav id="adminNav" class="side-nav">
+          <button data-tab="overview" class="nav-btn active">概览</button>
+          <button data-tab="profile" class="nav-btn">个人资料</button>
+          <button data-tab="skills" class="nav-btn">技能标签</button>
+          <button data-tab="projects" class="nav-btn">项目管理</button>
+          <button data-tab="social" class="nav-btn">社交链接</button>
+          <button data-tab="details" class="nav-btn">附加信息</button>
+          <button data-tab="theme" class="nav-btn">外观主题</button>
+          <button data-tab="data" class="nav-btn">数据管理</button>
+        </nav>
+        <button id="adminClose" class="side-close" type="button">退出面板</button>
+      </aside>
 
-        <div class="sub">
-          <strong>项目</strong>
-          <div id="editProjects"></div>
-          <button id="addProject" class="btn-ghost" type="button">添加项目</button>
+      <section class="admin-main">
+        <header class="admin-head">
+          <strong id="adminTitle">概览</strong>
+          <span class="hint" id="saveHint"></span>
+        </header>
+
+        <div class="admin-body">
+          <!-- 概览 -->
+          <div class="tab-pane active" id="tab-overview">
+            <div class="stat-grid">
+              <div class="stat glass-mini"><span id="statName">—</span><em>姓名</em></div>
+              <div class="stat glass-mini"><span id="statSkills">0</span><em>技能</em></div>
+              <div class="stat glass-mini"><span id="statProjects">0</span><em>项目</em></div>
+              <div class="stat glass-mini"><span id="statSocial">0</span><em>链接</em></div>
+            </div>
+            <p class="muted">后台修改会先保存在本机浏览器；在「数据管理」导出 data.json，提交回仓库即可更新线上页面。</p>
+          </div>
+
+          <!-- 个人资料 -->
+          <div class="tab-pane" id="tab-profile">
+            <label>姓名 <input id="edit-name" /></label>
+            <label>头像 URL <input id="edit-avatar" /></label>
+            <label>一句话简介 <input id="edit-tagline" /></label>
+            <label>所在地 <input id="edit-location" /></label>
+            <label>个人介绍 <textarea id="edit-bio" rows="3"></textarea></label>
+            <label>版本号 <input id="edit-version" /></label>
+          </div>
+
+          <!-- 技能 -->
+          <div class="tab-pane" id="tab-skills">
+            <label>技能（逗号分隔） <textarea id="edit-skills" rows="3"></textarea></label>
+          </div>
+
+          <!-- 项目 -->
+          <div class="tab-pane" id="tab-projects">
+            <div id="editProjects" class="list"></div>
+            <button id="addProject" class="btn-ghost" type="button">添加项目</button>
+          </div>
+
+          <!-- 社交 -->
+          <div class="tab-pane" id="tab-social">
+            <div id="editSocial" class="list"></div>
+            <button id="addSocial" class="btn-ghost" type="button">添加链接</button>
+          </div>
+
+          <!-- 附加信息 -->
+          <div class="tab-pane" id="tab-details">
+            <div id="editDetails" class="list"></div>
+            <button id="addDetail" class="btn-ghost" type="button">添加信息</button>
+          </div>
+
+          <!-- 主题 -->
+          <div class="tab-pane" id="tab-theme">
+            <label>强调色 <input type="color" id="edit-accent" /></label>
+            <label>渐变起始色 <input type="color" id="edit-bg1" /></label>
+            <label>渐变中间色 <input type="color" id="edit-bg2" /></label>
+            <label>渐变结束色 <input type="color" id="edit-bg3" /></label>
+            <label>玻璃透明度（0–1） <input type="number" id="edit-glass" step="0.02" min="0.05" max="0.5" /></label>
+            <label>圆角（px） <input type="number" id="edit-radius" step="2" min="12" max="36" /></label>
+            <label class="check-row"><input type="checkbox" id="edit-showAvatar" /> 显示头像占位块</label>
+          </div>
+
+          <!-- 数据管理 -->
+          <div class="tab-pane" id="tab-data">
+            <div class="data-actions">
+              <button id="exportBtn" class="btn-primary" type="button">导出 data.json</button>
+              <button id="importBtn" class="btn-ghost" type="button">导入 data.json</button>
+              <input type="file" id="importFile" accept="application/json" class="hidden" />
+              <button id="resetBtn" class="btn-danger" type="button">恢复默认数据</button>
+            </div>
+            <p class="muted">导出的 JSON 替换仓库根目录 data.json 并推送，线上页面即更新；本地保存只对当前浏览器生效。</p>
+          </div>
         </div>
 
-        <div class="sub">
-          <strong>社交链接</strong>
-          <div id="editSocial"></div>
-          <button id="addSocial" class="btn-ghost" type="button">添加链接</button>
-        </div>
-
-        <div class="sub">
-          <strong>附加信息（键: 值）</strong>
-          <div id="editDetails"></div>
-          <button id="addDetail" class="btn-ghost" type="button">添加信息</button>
-        </div>
-      </div>
-      <footer class="admin-foot">
-        <span id="saveHint" class="hint"></span>
-        <button id="saveBtn" class="btn-primary" type="button">保存并更新页面</button>
-      </footer>
+        <footer class="admin-foot">
+          <button id="saveBtn" class="btn-primary" type="button">保存并更新页面</button>
+        </footer>
+      </section>
     </div>
   </div>
 

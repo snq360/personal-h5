@@ -19,5 +19,12 @@
     "age": "14",
     "device": "vivo Y200 GT（12G / 256G）",
     "note": "页面所有文字都可在后台编辑；版本号徽章始终固定在最上层。"
+  },
+  "theme": {
+    "accent": "#7c8cff",
+    "bgGradient": ["#1a1b3a", "#2b2d6b", "#5a3d8f"],
+    "glassOpacity": 0.18,
+    "radius": 24,
+    "showAvatar": true
   }
 }
