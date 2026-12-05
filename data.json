@@ -8,8 +8,10 @@
     "version": "v1.0.0"
   },
   "social": [
-    { "label": "GitHub", "value": "https://github.com/snq360" },
-    { "label": "邮箱", "value": "3786014360@qq.com" }
+    { "label": "GitHub", "value": "https://github.com/snq360", "kind": "github", "handle": "snq360" },
+    { "label": "邮箱", "value": "3786014360@qq.com", "kind": "email", "handle": "3786014360@qq.com" },
+    { "label": "QQ", "value": "tencent://message/?uin=3786014360", "kind": "qq", "handle": "3786014360" },
+    { "label": "Telegram", "value": "", "kind": "telegram", "handle": "@username（后台填写链接）" }
   ],
   "skills": ["Python", "Android", "Flutter", "Git", "AI 工具链"],
   "projects": [
