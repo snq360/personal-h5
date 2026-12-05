@@ -9,13 +9,27 @@
 
   const $ = (id) => document.getElementById(id);
 
+  const FALLBACK_DATA = {
+    profile: { name: "程子恒", avatar: "", tagline: "移动端应用开发者 / 全栈爱好者", location: "中国 菏泽", bio: "喜欢折腾 App、工具链和自动化；日常在 GitHub 上迭代自己的小项目。", version: "v1.0.0" },
+    social: [{ label: "GitHub", value: "https://github.com/snq360" }, { label: "邮箱", value: "3786014360@qq.com" }],
+    skills: ["Python", "Android", "Flutter", "Git", "AI 工具链"],
+    projects: [{ name: "工具类 App", desc: "各类效率小工具与自动化脚本。", link: "" }],
+    details: { age: "14", device: "vivo Y200 GT（12G / 256G）", note: "页面所有文字都可在后台编辑；版本号徽章始终固定在最上层。" },
+    labels: { skills: "技能", projects: "项目", social: "社交", details: "关于我", projectLink: "查看链接" },
+    theme: { accent: "#7c8cff", bgGradient: ["#1a1b3a", "#2b2d6b", "#5a3d8f"], glassOpacity: 0.18, radius: 24, showAvatar: true }
+  };
+
   async function loadData() {
     const local = localStorage.getItem(STORAGE_KEY);
     if (local) {
       try { return JSON.parse(local); } catch (e) { /* 损坏则回退远端 */ }
     }
-    const res = await fetch("data.json");
-    return res.json();
+    try {
+      const res = await fetch("data.json");
+      return res.json();
+    } catch (e) {
+      return JSON.parse(JSON.stringify(FALLBACK_DATA));
+    }
   }
 
   function applyTheme(theme) {
@@ -276,7 +290,8 @@
   $("resetBtn").addEventListener("click", () => {
     if (!confirm("确定恢复默认数据？本机当前修改会被清除。")) return;
     localStorage.removeItem(STORAGE_KEY);
-    fetch("data.json").then((r) => r.json()).then((fresh) => { data = fresh; render(); fillAdmin(); });
+    fetch("data.json").then((r) => r.json()).then((fresh) => { data = fresh; render(); fillAdmin(); })
+      .catch(() => { data = JSON.parse(JSON.stringify(FALLBACK_DATA)); render(); fillAdmin(); });
   });
 
   loadData().then((d) => { data = d; render(); });
