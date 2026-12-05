@@ -32,8 +32,14 @@
   }
 
   function render() {
-    const p = data.profile, t = data.theme || {};
+    const p = data.profile, t = data.theme || {}, lb = data.labels || {};
+    const L = (k) => lb[k] || DEFAULT_LABELS[k];
     applyTheme(t);
+
+    $("titleSkills").textContent = L("skills");
+    $("titleProjects").textContent = L("projects");
+    $("titleSocial").textContent = L("social");
+    $("titleDetails").textContent = L("details");
 
     $("name").textContent = p.name || "";
     $("tagline").textContent = p.tagline || "";
@@ -57,7 +63,7 @@
       const desc = document.createElement("div"); desc.className = "desc"; desc.textContent = proj.desc || "";
       el.append(title, desc);
       if (proj.link) {
-        const a = document.createElement("a"); a.href = proj.link; a.textContent = "查看链接";
+        const a = document.createElement("a"); a.href = proj.link; a.textContent = L("projectLink");
         a.style.display = "block"; a.style.marginTop = "6px"; el.appendChild(a);
       }
     });
@@ -86,8 +92,10 @@
   /* ---------- 后台：面板导航 ---------- */
   const NAV_TITLES = {
     overview: "概览", profile: "个人资料", skills: "技能标签", projects: "项目管理",
-    social: "社交链接", details: "附加信息", theme: "外观主题", data: "数据管理"
+    social: "社交链接", details: "附加信息", labels: "页面文案", theme: "外观主题", data: "数据管理"
   };
+
+  const DEFAULT_LABELS = { skills: "技能", projects: "项目", social: "社交", details: "关于我", projectLink: "查看链接" };
 
   function openAdmin() {
     fillAdmin();
@@ -118,6 +126,13 @@
     renderRows($("editProjects"), data.projects || [], ["name", "desc", "link"], "project");
     renderRows($("editSocial"), data.social || [], ["label", "value"], "social");
     renderDetailRows($("editDetails"), data.details || {});
+
+    const lb = data.labels || {};
+    $("edit-label-skills").value = lb.skills || DEFAULT_LABELS.skills;
+    $("edit-label-projects").value = lb.projects || DEFAULT_LABELS.projects;
+    $("edit-label-social").value = lb.social || DEFAULT_LABELS.social;
+    $("edit-label-details").value = lb.details || DEFAULT_LABELS.details;
+    $("edit-label-link").value = lb.projectLink || DEFAULT_LABELS.projectLink;
 
     $("edit-accent").value = t.accent || "#7c8cff";
     const g = t.bgGradient || ["#1a1b3a", "#2b2d6b", "#5a3d8f"];
@@ -186,6 +201,14 @@
       if (k) details[k] = v;
     });
     data.details = details;
+
+    data.labels = {
+      skills: $("edit-label-skills").value.trim() || DEFAULT_LABELS.skills,
+      projects: $("edit-label-projects").value.trim() || DEFAULT_LABELS.projects,
+      social: $("edit-label-social").value.trim() || DEFAULT_LABELS.social,
+      details: $("edit-label-details").value.trim() || DEFAULT_LABELS.details,
+      projectLink: $("edit-label-link").value.trim() || DEFAULT_LABELS.projectLink
+    };
 
     const t = data.theme || {};
     t.accent = $("edit-accent").value;
